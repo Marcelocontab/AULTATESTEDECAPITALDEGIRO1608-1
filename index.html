@@ -1,0 +1,1158 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Simulador de Orçamento Empresarial — MBA IPOG</title>
+<meta name="description" content="Comparativo Simples Nacional × Lucro Presumido × Lucro Real — DRE, Balanço, Fluxo de Caixa e Indicadores. Desenvolvido por Marcelo Almeida — MBA IPOG." />
+<style>
+  :root{
+    --teal:#0d9488; --teal-dark:#0f766e; --teal-50:#f0fdfa; --teal-100:#ccfbf1;
+    --slate-900:#0f172a; --slate-800:#1e293b; --slate-700:#334155; --slate-600:#475569;
+    --slate-500:#64748b; --slate-400:#94a3b8; --slate-300:#cbd5e1; --slate-200:#e2e8f0; --slate-100:#f1f5f9; --slate-50:#f8fafc;
+    --blue:#2563eb; --red:#dc2626; --white:#ffffff;
+  }
+  *{box-sizing:border-box;}
+  body{margin:0;font-family:ui-sans-serif,system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;background:var(--slate-50);color:var(--slate-800);}
+  header.topbar{background:var(--slate-900);color:#fff;padding:18px 24px;display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:12px;}
+  header.topbar h1{font-size:1.25rem;font-weight:600;margin:0;letter-spacing:-0.01em;}
+  header.topbar p{color:var(--slate-400);font-size:0.85rem;margin:4px 0 0;}
+  header.topbar .author{color:var(--slate-500);font-size:0.75rem;margin-top:2px;}
+  header.topbar .ipog-badge{background:#fff;color:var(--slate-900);font-weight:700;font-size:0.8rem;padding:8px 14px;border-radius:8px;letter-spacing:0.03em;}
+  .tabs{background:#fff;border-bottom:1px solid var(--slate-200);padding:0 24px;display:flex;gap:4px;overflow-x:auto;position:sticky;top:0;z-index:10;}
+  .tab-btn{padding:10px 16px;font-size:0.875rem;font-weight:500;border:none;background:none;cursor:pointer;color:var(--slate-500);border-bottom:2px solid transparent;white-space:nowrap;}
+  .tab-btn:hover{color:var(--slate-700);background:var(--slate-100);}
+  .tab-btn.active{color:var(--teal-dark);border-bottom-color:var(--teal);background:#fff;}
+  main{padding:24px;max-width:1100px;margin:0 auto;}
+  .card{background:#fff;border:1px solid var(--slate-200);border-radius:12px;padding:20px;margin-bottom:20px;box-shadow:0 1px 2px rgba(0,0,0,0.03);}
+  .card h3{font-size:0.8rem;font-weight:600;color:var(--slate-800);text-transform:uppercase;letter-spacing:0.03em;margin:0 0 14px;}
+  .muted{color:var(--slate-500);font-size:0.78rem;}
+  .field{display:block;margin-bottom:0;}
+  .field span{display:block;font-size:0.72rem;font-weight:500;color:var(--slate-500);margin-bottom:4px;}
+  input[type=number], input[type=text], select{
+    width:100%;border:1px solid var(--slate-300);border-radius:6px;padding:7px 9px;font-size:0.85rem;color:var(--slate-800);background:#fff;
+  }
+  input:focus, select:focus{outline:2px solid var(--teal);outline-offset:1px;border-color:var(--teal);}
+  .row{display:flex;gap:8px;align-items:flex-end;flex-wrap:wrap;}
+  .grid{display:grid;gap:10px;}
+  .grid-2{grid-template-columns:repeat(2,1fr);}
+  .grid-3{grid-template-columns:repeat(3,1fr);}
+  .grid-4{grid-template-columns:repeat(4,1fr);}
+  .grid-6{grid-template-columns:repeat(6,1fr);}
+  @media(max-width:760px){ .grid-2,.grid-3,.grid-4,.grid-6{grid-template-columns:repeat(2,1fr);} }
+  .item-row{background:var(--slate-50);border-radius:10px;padding:12px;margin-bottom:10px;display:grid;gap:8px;align-items:end;}
+  .btn{border:none;border-radius:6px;padding:7px 14px;font-size:0.82rem;font-weight:600;cursor:pointer;}
+  .btn-teal{background:var(--teal);color:#fff;} .btn-teal:hover{background:var(--teal-dark);}
+  .btn-dark{background:var(--slate-800);color:#fff;} .btn-dark:hover{background:var(--slate-900);}
+  .btn-ghost{background:var(--slate-100);color:var(--slate-600);} .btn-ghost:hover{background:var(--slate-200);}
+  .btn-ghost.active{background:var(--teal);color:#fff;}
+  .btn-link{background:none;border:none;color:var(--teal-dark);font-size:0.85rem;font-weight:600;cursor:pointer;padding:0;}
+  .btn-remove{background:none;border:none;color:#b91c1c;font-size:0.78rem;font-weight:600;cursor:pointer;}
+  .chip{display:inline-flex;align-items:center;gap:5px;font-size:0.72rem;background:#fff;border:1px solid var(--slate-200);border-radius:999px;padding:4px 10px;color:var(--slate-600);margin:0 6px 6px 0;}
+  .chip button{background:none;border:none;color:var(--slate-400);cursor:pointer;font-size:0.85rem;}
+  table{width:100%;border-collapse:collapse;font-size:0.85rem;}
+  th{text-align:right;padding:8px;color:var(--slate-500);font-weight:500;border-bottom:2px solid var(--slate-200);}
+  th:first-child, td:first-child{text-align:left;}
+  td{padding:6px 8px;text-align:right;border-bottom:1px solid var(--slate-100);}
+  tr.bold td{font-weight:600;color:var(--slate-900);border-top:2px solid var(--slate-300);}
+  tr.section td{padding-top:12px;font-weight:600;color:var(--slate-500);font-size:0.72rem;text-transform:uppercase;border-bottom:none;}
+  td.indent{padding-left:22px;}
+  .accum{background:var(--teal-50);font-weight:600;}
+  .note{font-size:0.75rem;color:var(--slate-400);margin-top:12px;line-height:1.5;}
+  .callout{background:var(--teal-50);border:1px solid var(--teal-100);border-radius:10px;padding:12px;font-size:0.78rem;color:#134e4a;margin-bottom:14px;line-height:1.5;}
+  .hero{background:linear-gradient(135deg,#0f172a,#1e293b 60%,#0f766e);color:#fff;border-radius:16px;padding:24px;margin-bottom:20px;}
+  .hero .eyebrow{color:#5eead4;font-size:0.72rem;font-weight:700;text-transform:uppercase;letter-spacing:0.05em;}
+  .hero h2{font-size:1.1rem;font-weight:600;margin:2px 0 0;}
+  .hero .pill{background:rgba(255,255,255,0.1);border-radius:999px;padding:4px 12px;font-size:0.72rem;color:var(--slate-200);}
+  .hero-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:14px;margin-top:18px;}
+  @media(max-width:760px){ .hero-grid{grid-template-columns:1fr;} }
+  .hero-stat{background:rgba(255,255,255,0.08);border-radius:12px;padding:14px;}
+  .hero-stat.profit{background:rgba(45,212,191,0.15);border:1px solid rgba(45,212,191,0.35);}
+  .hero-stat .lbl{font-size:0.68rem;text-transform:uppercase;letter-spacing:0.04em;color:var(--slate-300);}
+  .hero-stat .val{font-size:1.5rem;font-weight:700;margin-top:4px;}
+  .hero-stat.profit .val{color:#5eead4;}
+  .stat-card{background:#fff;border:1px solid var(--slate-200);border-radius:12px;padding:16px;}
+  .stat-card .big{font-size:1.7rem;font-weight:700;color:var(--slate-900);}
+  .stat-compare{margin-top:10px;padding-top:10px;border-top:1px solid var(--slate-100);font-size:0.75rem;color:var(--slate-600);}
+  .stat-compare .diff{font-weight:700;}
+  .diff-up{color:var(--teal-dark);} .diff-down{color:#b91c1c;}
+  .badge-best{border:1px solid #5eead4;background:var(--teal-50);}
+  footer.appfooter{text-align:center;font-size:0.72rem;color:var(--slate-400);padding:16px;border-top:1px solid var(--slate-200);background:#fff;}
+  ::-webkit-scrollbar{height:8px;width:8px;} ::-webkit-scrollbar-thumb{background:var(--slate-300);border-radius:4px;}
+  .tblwrap{overflow-x:auto;}
+  ul.roteiro{padding-left:20px;font-size:0.85rem;color:var(--slate-700);line-height:1.6;}
+  .costcost{width:100%;}
+</style>
+</head>
+<body>
+<header class="topbar">
+  <div>
+    <h1>Simulador de Orçamento Empresarial</h1>
+    <p>Comparativo Simples Nacional × Lucro Presumido × Lucro Real</p>
+    <p class="author">Desenvolvido por Marcelo Almeida — MBA IPOG</p>
+  </div>
+  <div class="ipog-badge">IPOG</div>
+</header>
+<nav class="tabs" id="tabs"></nav>
+<main id="app"></main>
+<footer class="appfooter">Simulador de Orçamento Empresarial — desenvolvido por Marcelo Almeida para o MBA do IPOG (Instituto de Pós-Graduação e Graduação).</footer>
+
+<script>
+"use strict";
+/* ============================================================
+   CONSTANTES DE NEGÓCIO
+   ============================================================ */
+var TABELAS_SIMPLES = {
+  "Anexo I": [
+    {limite:180000,aliquota:0.04,pd:0},{limite:360000,aliquota:0.073,pd:5940},{limite:720000,aliquota:0.095,pd:13860},
+    {limite:1800000,aliquota:0.107,pd:22500},{limite:3600000,aliquota:0.143,pd:87300},{limite:4800000,aliquota:0.19,pd:378000}
+  ],
+  "Anexo II": [
+    {limite:180000,aliquota:0.045,pd:0},{limite:360000,aliquota:0.078,pd:5940},{limite:720000,aliquota:0.10,pd:13860},
+    {limite:1800000,aliquota:0.112,pd:22500},{limite:3600000,aliquota:0.147,pd:85500},{limite:4800000,aliquota:0.30,pd:720000}
+  ],
+  "Anexo III": [
+    {limite:180000,aliquota:0.06,pd:0},{limite:360000,aliquota:0.112,pd:9360},{limite:720000,aliquota:0.135,pd:17640},
+    {limite:1800000,aliquota:0.16,pd:35640},{limite:3600000,aliquota:0.21,pd:125640},{limite:4800000,aliquota:0.33,pd:648000}
+  ],
+  "Anexo IV": [
+    {limite:180000,aliquota:0.045,pd:0},{limite:360000,aliquota:0.09,pd:8100},{limite:720000,aliquota:0.102,pd:12420},
+    {limite:1800000,aliquota:0.14,pd:39780},{limite:3600000,aliquota:0.22,pd:183780},{limite:4800000,aliquota:0.33,pd:828000}
+  ],
+  "Anexo V": [
+    {limite:180000,aliquota:0.155,pd:0},{limite:360000,aliquota:0.18,pd:4500},{limite:720000,aliquota:0.195,pd:9900},
+    {limite:1800000,aliquota:0.205,pd:17100},{limite:3600000,aliquota:0.23,pd:62100},{limite:4800000,aliquota:0.305,pd:540000}
+  ]
+};
+var MESES = ["Jan","Fev","Mar","Abr","Mai","Jun","Jul","Ago","Set","Out","Nov","Dez"];
+var PLANO_CONTAS_PADRAO = ["Acessórios","Aluguel","Assinaturas Diversas","Bens de Pequeno Valor","Combustíveis",
+  "Condomínio","Energia Elétrica","Honorários Advocatícios","Honorários Contábeis","Internet","IPTU","IPVA",
+  "Manutenção de Software","Manutenções Diversas","Marketing","Material de Escritório","Material de Limpeza",
+  "Propaganda e Publicidade","Seguro de Veículo","Tarifas Bancárias","Telefonia","Treinamento de Pessoal",
+  "TV por assinatura","Despesas com contratação de PJ","Outras Despesas","Auxílio Transporte",
+  "Outras Despesas com Alimentação","Água","Despesas com Processo Seletivo"];
+var TIPOS_ATIVO = {
+  "Terrenos": {grupo:"Imobilizado", taxaPadrao:0}, "Edificações": {grupo:"Imobilizado", taxaPadrao:4},
+  "Veículos": {grupo:"Imobilizado", taxaPadrao:20}, "Móveis e Utensílios": {grupo:"Imobilizado", taxaPadrao:10},
+  "Máquinas e Equipamentos": {grupo:"Imobilizado", taxaPadrao:10}, "Computadores": {grupo:"Imobilizado", taxaPadrao:20},
+  "Software": {grupo:"Intangível", taxaPadrao:20}
+};
+var BENCHMARKS_MERCADO = {
+  ipca12m:{valor:0.0464, fonte:"IBGE — IPCA acumulado 12 meses (jul/2025 a jun/2026), divulgado 10/07/2026"},
+  selic:{valor:0.1425, fonte:"Banco Central — Selic meta, decisão Copom de 17/06/2026"},
+  cdi:{valor:0.1415, fonte:"B3/BCB — CDI, taxa anualizada vigente em jul/2026 (acompanha a Selic)"},
+  poupanca:{valor:0.0617, fonte:"Regra da poupança (0,5% a.m. + TR, pois Selic > 8,5% a.a.) — referência jul/2026"},
+  ibovespa12m:{valor:0.32, fonte:"B3/Investing.com — variação do Ibovespa nos últimos 12 meses, posição jul/2026"}
+};
+var SETORES_MERCADO = {
+  "Educação": {margemLiquida:0.1185, roe:-0.0448},
+  "Serviços Médicos e Hospitalares": {margemLiquida:0.0010, roe:0.0489},
+  "Comunicação, Informática e Tecnologia": {margemLiquida:0.0632, roe:0.0446},
+  "Serviços de Transporte e Logística": {margemLiquida:0.0357, roe:0.1732},
+  "Bancos": {margemLiquida:0.0478, roe:null},
+  "Alimentos e Bebidas": {margemLiquida:0.0217, roe:0.1856},
+  "Construção Civil e Engenharia": {margemLiquida:0.0808, roe:0.0343},
+  "Energia Elétrica": {margemLiquida:0.1020, roe:0.1063},
+  "Saneamento, Água e Gás": {margemLiquida:0.1311, roe:0.0953},
+  "Têxtil, Vestuário e Acessórios": {margemLiquida:0.1208, roe:0.0831},
+  "Seguradoras e Corretoras": {margemLiquida:0.0859, roe:null},
+  "Metalurgia e Siderurgia": {margemLiquida:0.0535, roe:0.1746},
+  "Comércio (Atacado e Varejo)": {margemLiquida:0.0930, roe:0.0218}
+};
+
+function uid(){ return "id-" + Math.random().toString(36).slice(2) + Date.now(); }
+function fmtMoeda(v){ v = isFinite(v)?v:0; return v.toLocaleString("pt-BR",{style:"currency",currency:"BRL",maximumFractionDigits:0}); }
+function fmtPct(v){ v = isFinite(v)?v:0; return (v*100).toFixed(2)+"%"; }
+function esc(s){ return String(s).replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;").replace(/"/g,"&quot;"); }
+
+function faixaSimples(anexo, rbt12){
+  var t = TABELAS_SIMPLES[anexo];
+  for (var i=0;i<t.length;i++){ if (rbt12 <= t[i].limite) return {faixa:i+1, aliquota:t[i].aliquota, pd:t[i].pd}; }
+  var last = t[t.length-1];
+  return {faixa:t.length, aliquota:last.aliquota, pd:last.pd};
+}
+function aliquotaEfetiva(rbt12, faixa){
+  if (rbt12<=0) return faixa.aliquota;
+  return Math.max((rbt12*faixa.aliquota - faixa.pd)/rbt12, 0);
+}
+function getMesLabel(i, horizonte){
+  var ano = Math.floor(i/12)+1, mes = MESES[i%12];
+  return horizonte>12 ? (mes+"/A"+ano) : mes;
+}
+
+/* ============================================================
+   ESTADO
+   ============================================================ */
+var state = {
+  aba: "premissas", regime: "simples", horizonte: 12, anoView: 1,
+  visaoDRE: "consolidado", visaoFluxo: "consolidado",
+  capitalInicial: 50000, aportes: new Array(12).fill(0),
+  ativos: [ {id:uid(), tipo:"Computadores", valor:24000, taxaAnual:20, mesAquisicao:1} ],
+  funcionarios: [ {id:uid(), cargo:"Analista Consultor", salario:4500, quantidade:2, mesInicio:1} ],
+  proLaboreValor: 8000, proLaboreQtd: 1, comissaoPercent: 0,
+  beneficios: {auxilioAlimentacao:600, planoSaude:400, seguroVida:30},
+  adicionais: {insalubridade:0, periculosidade:0, adicionalNoturno:0},
+  planoContas: PLANO_CONTAS_PADRAO.slice(),
+  despesas: [ {id:uid(), conta:"Aluguel", valorMensal:3000}, {id:uid(), conta:"Condomínio", valorMensal:500} ],
+  anexoSimples: "Anexo III", atividade: "servicos",
+  receitaMensal: (function(){ var b=60000, a=[]; for(var i=0;i<12;i++) a.push(Math.round(b*Math.pow(1.02,i))); return a; })(),
+  cmvPercent: 15, crescimento: 2, receitaBase: 60000, issIcms: 5,
+  setorMercado: "Educação", indiceReferencia: "cdi"
+};
+
+/* ============================================================
+   MOTOR DE CÁLCULO
+   ============================================================ */
+function computeEngine(){
+  var horizonte = state.horizonte, growth = state.crescimento/100;
+  var receitaH = [];
+  for (var i=0;i<horizonte;i++){
+    receitaH.push(i<12 ? (state.receitaMensal[i]||0) : (state.receitaMensal[11]||0)*Math.pow(1+growth, i-11));
+  }
+  var despesasAdminTotal = state.despesas.reduce(function(a,d){return a+d.valorMensal;},0);
+  var beneficiosTotal = state.beneficios.auxilioAlimentacao + state.beneficios.planoSaude + state.beneficios.seguroVida;
+  var adicionaisTotal = state.adicionais.insalubridade + state.adicionais.periculosidade + state.adicionais.adicionalNoturno;
+  var proLaboreTotal = state.proLaboreValor * state.proLaboreQtd;
+  var inssPatronalProLabore = proLaboreTotal*0.20;
+
+  var folhaH = [];
+  for (i=0;i<horizonte;i++){
+    var mes = i+1, sal=0;
+    state.funcionarios.forEach(function(f){ if (mes>=f.mesInicio) sal += f.salario*f.quantidade; });
+    folhaH.push(sal + (state.comissaoPercent/100)*receitaH[i]);
+  }
+  var custoPessoalH = folhaH.map(function(folhaBruta){
+    var fgts=folhaBruta*0.08, inssPatronal=folhaBruta*0.258+inssPatronalProLabore;
+    var prov13=folhaBruta/12, inss13=prov13*0.258, fgts13=prov13*0.08;
+    var provFerias=(folhaBruta*1.33333)/12, inssFerias=provFerias*0.258, fgtsFerias=provFerias*0.08;
+    return folhaBruta+fgts+inssPatronal+prov13+inss13+fgts13+provFerias+inssFerias+fgtsFerias+proLaboreTotal+beneficiosTotal+adicionaisTotal;
+  });
+
+  var depAcum = {};
+  state.ativos.forEach(function(a){ depAcum[a.id]=0; });
+
+  var meses = [];
+  for (i=0;i<horizonte;i++){
+    var receita = receitaH[i], cmv = receita*(state.cmvPercent/100);
+    var folhaBruta = folhaH[i];
+    var fgts=folhaBruta*0.08, inssPatronal=folhaBruta*0.258+inssPatronalProLabore;
+    var prov13=folhaBruta/12, inss13=prov13*0.258, fgts13=prov13*0.08;
+    var provFerias=(folhaBruta*1.33333)/12, inssFerias=provFerias*0.258, fgtsFerias=provFerias*0.08;
+    var custoPessoalTotal = custoPessoalH[i];
+    var funcionariosCash = folhaBruta+fgts+inssPatronal+proLaboreTotal+adicionaisTotal;
+    var provisoesNaoCaixa = prov13+inss13+fgts13+provFerias+inssFerias+fgtsFerias;
+
+    var depreciacaoMensal=0, amortizacaoMensal=0;
+    state.ativos.forEach(function(a){
+      if (i+1 >= a.mesAquisicao){
+        var restante = a.valor - depAcum[a.id];
+        var cota = Math.min((a.valor*(a.taxaAnual/100))/12, Math.max(restante,0));
+        depAcum[a.id] += cota;
+        if (TIPOS_ATIVO[a.tipo].grupo==="Imobilizado") depreciacaoMensal += cota; else amortizacaoMensal += cota;
+      }
+    });
+    var capexMensal = state.ativos.reduce(function(acc,a){ return a.mesAquisicao===i+1 ? acc+a.valor : acc; },0);
+    var capitalMensal = (i===0?state.capitalInicial:0) + (i<12 ? (state.aportes[i]||0) : 0);
+
+    var rbt12, folha12m;
+    if (i<11){
+      var sr=0, sf=0; for (var k=0;k<=i;k++){ sr+=receitaH[k]; sf+=custoPessoalH[k]; }
+      rbt12 = (sr/(i+1))*12; folha12m = (sf/(i+1))*12;
+    } else {
+      rbt12=0; folha12m=0; for (k=i-11;k<=i;k++){ rbt12+=receitaH[k]; folha12m+=custoPessoalH[k]; }
+    }
+    var fatorR = rbt12>0 ? folha12m/rbt12 : 0;
+    var anexoEfetivo = state.anexoSimples;
+    if (state.anexoSimples==="Anexo V" && fatorR>=0.28) anexoEfetivo = "Anexo III";
+    var faixa = faixaSimples(anexoEfetivo, rbt12);
+    var aliqEf = aliquotaEfetiva(rbt12, faixa);
+    var dasSimples = receita*aliqEf;
+
+    var presIRPJ = state.atividade==="comercio"?0.08:0.32, presCSLL = state.atividade==="comercio"?0.12:0.32;
+    var baseIRPJp = receita*presIRPJ, baseCSLLp = receita*presCSLL;
+    var irpjPresumido = baseIRPJp*0.15 + Math.max(baseIRPJp-20000,0)*0.10;
+    var csllPresumido = baseCSLLp*0.09;
+    var pisPresumido = receita*0.0065, cofinsPresumido = receita*0.03, issIcmsPresumido = receita*(state.issIcms/100);
+    var tributosPresumido = irpjPresumido+csllPresumido+pisPresumido+cofinsPresumido+issIcmsPresumido;
+
+    var pisReal = receita*0.0165, cofinsReal = receita*0.076, issIcmsReal = receita*(state.issIcms/100);
+    var lair = receita-cmv-custoPessoalTotal-depreciacaoMensal-amortizacaoMensal-despesasAdminTotal-issIcmsReal-pisReal-cofinsReal;
+    var irpjReal = lair>0 ? lair*0.15+Math.max(lair-20000,0)*0.10 : 0;
+    var csllReal = lair>0 ? lair*0.09 : 0;
+    var tributosReal = pisReal+cofinsReal+issIcmsReal+irpjReal+csllReal;
+
+    var baseComum = receita-cmv-custoPessoalTotal-depreciacaoMensal-amortizacaoMensal-despesasAdminTotal;
+    var lucroSimples = baseComum-dasSimples, lucroPresumido = baseComum-tributosPresumido, lucroReal = baseComum-tributosReal;
+
+    meses.push({
+      mes:getMesLabel(i,horizonte), receita:receita, cmv:cmv, folhaBruta:folhaBruta, fgts:fgts, inssPatronal:inssPatronal,
+      provisao13:prov13, inss13:inss13, fgts13:fgts13, provisaoFerias:provFerias, inssFerias:inssFerias, fgtsFerias:fgtsFerias,
+      proLaboreTotal:proLaboreTotal, custoPessoalTotal:custoPessoalTotal, funcionariosCash:funcionariosCash, provisoesNaoCaixa:provisoesNaoCaixa,
+      beneficiosMensalTotal:beneficiosTotal, adicionaisMensalTotal:adicionaisTotal, despesasAdminMensalTotal:despesasAdminTotal,
+      depreciacaoMensal:depreciacaoMensal, amortizacaoMensal:amortizacaoMensal, capexMensal:capexMensal, capitalMensal:capitalMensal,
+      rbt12:rbt12, folha12m:folha12m, fatorR:fatorR, anexoEfetivo:anexoEfetivo, faixa:faixa.faixa, aliqNominal:faixa.aliquota,
+      aliqEf:aliqEf, dasSimples:dasSimples, lucroSimples:lucroSimples,
+      irpjPresumido:irpjPresumido, csllPresumido:csllPresumido, pisPresumido:pisPresumido, cofinsPresumido:cofinsPresumido,
+      issIcmsPresumido:issIcmsPresumido, tributosPresumido:tributosPresumido, lucroPresumido:lucroPresumido,
+      irpjReal:irpjReal, csllReal:csllReal, pisReal:pisReal, cofinsReal:cofinsReal, issIcmsReal:issIcmsReal,
+      tributosReal:tributosReal, lucroReal:lucroReal, lair:lair
+    });
+  }
+  return meses;
+}
+
+function somaCampo(arr, campo){ return arr.reduce(function(a,x){return a+x[campo];},0); }
+
+function computeAnuais(engine){
+  var campos = ["receita","cmv","folhaBruta","fgts","inssPatronal","provisao13","inss13","fgts13","provisaoFerias",
+    "inssFerias","fgtsFerias","proLaboreTotal","custoPessoalTotal","funcionariosCash","provisoesNaoCaixa",
+    "beneficiosMensalTotal","adicionaisMensalTotal","despesasAdminMensalTotal","depreciacaoMensal","amortizacaoMensal",
+    "capexMensal","capitalMensal","dasSimples","lucroSimples","irpjPresumido","csllPresumido","pisPresumido",
+    "cofinsPresumido","issIcmsPresumido","tributosPresumido","lucroPresumido","irpjReal","csllReal","pisReal",
+    "cofinsReal","issIcmsReal","tributosReal","lucroReal"];
+  var out = {};
+  campos.forEach(function(c){ out[c] = somaCampo(engine, c); });
+  return out;
+}
+
+function contasPorTipo(tipo){
+  return state.ativos.filter(function(a){return a.tipo===tipo;}).reduce(function(acc,a){return acc+a.valor;},0);
+}
+function capitalTotalCalc(){ return state.capitalInicial + state.aportes.reduce(function(a,b){return a+b;},0); }
+function capexTotalCalc(){ return state.ativos.reduce(function(a,x){return a+x.valor;},0); }
+function despesasPorContaCalc(){
+  var map = {}; state.planoContas.forEach(function(c){ map[c]=0; });
+  state.despesas.forEach(function(d){ map[d.conta] = (map[d.conta]||0) + d.valorMensal*12; });
+  return map;
+}
+
+function tributosDoMes(m, regime){ return regime==="simples"?m.dasSimples:regime==="presumido"?m.tributosPresumido:m.tributosReal; }
+function resultadoDoMes(m, regime){ return regime==="simples"?m.lucroSimples:regime==="presumido"?m.lucroPresumido:m.lucroReal; }
+
+function computeDadosRegime(anuais){
+  var capitalTotal = capitalTotalCalc(), capexTotal = capexTotalCalc();
+  function build(key){
+    var tributosTotal = key==="simples"?anuais.dasSimples:key==="presumido"?anuais.tributosPresumido:anuais.tributosReal;
+    var pis = key==="presumido"?anuais.pisPresumido:key==="real"?anuais.pisReal:0;
+    var cofins = key==="presumido"?anuais.cofinsPresumido:key==="real"?anuais.cofinsReal:0;
+    var issIcms = key==="presumido"?anuais.issIcmsPresumido:key==="real"?anuais.issIcmsReal:0;
+    var irpj = key==="presumido"?anuais.irpjPresumido:key==="real"?anuais.irpjReal:0;
+    var csll = key==="presumido"?anuais.csllPresumido:key==="real"?anuais.csllReal:0;
+    var das = key==="simples"?anuais.dasSimples:0;
+    var receitaLiquida = anuais.receita-pis-cofins-issIcms;
+    var resultadoBruto = receitaLiquida-anuais.cmv;
+    var despesasPessoal = anuais.folhaBruta+anuais.fgts+anuais.fgts13+anuais.fgtsFerias+anuais.inssPatronal+anuais.inss13+
+      anuais.inssFerias+state.beneficios.planoSaude*12+anuais.proLaboreTotal+anuais.provisao13+anuais.provisaoFerias+
+      state.beneficios.auxilioAlimentacao*12+state.beneficios.seguroVida*12+state.adicionais.insalubridade*12+
+      state.adicionais.periculosidade*12+state.adicionais.adicionalNoturno*12;
+    var despesasAdministrativas = anuais.despesasAdminMensalTotal+anuais.depreciacaoMensal+anuais.amortizacaoMensal;
+    var despesasOperacionais = despesasPessoal+despesasAdministrativas;
+    var resultadoOperacional = resultadoBruto-despesasOperacionais;
+    var lair = resultadoOperacional;
+    var resultadoLiquido = key==="simples" ? lair-das : lair-irpj-csll;
+    var ebitda = resultadoBruto-despesasPessoal-anuais.despesasAdminMensalTotal;
+    var despesasTotais = despesasOperacionais;
+
+    var dre = {
+      receitaBruta:anuais.receita, pis:pis, cofins:cofins,
+      iss: key==="simples"?0:(state.atividade==="servicos"?issIcms:0),
+      icms: key==="simples"?0:(state.atividade==="comercio"?issIcms:0),
+      receitaLiquida:receitaLiquida, cmv:anuais.cmv, resultadoBruto:resultadoBruto,
+      pessoal:{
+        auxilioAlimentacao:state.beneficios.auxilioAlimentacao*12, fgts:anuais.fgts, fgts13:anuais.fgts13,
+        fgtsFerias:anuais.fgtsFerias, inssPatronal:anuais.inssPatronal, inss13:anuais.inss13, inssFerias:anuais.inssFerias,
+        planoSaude:state.beneficios.planoSaude*12, proLabore:anuais.proLaboreTotal, provisao13:anuais.provisao13,
+        provisaoFerias:anuais.provisaoFerias, salarioContratual:anuais.folhaBruta, seguroVida:state.beneficios.seguroVida*12,
+        insalubridade:state.adicionais.insalubridade*12, periculosidade:state.adicionais.periculosidade*12,
+        adicionalNoturno:state.adicionais.adicionalNoturno*12
+      },
+      pessoalTotal:despesasPessoal,
+      administrativas:{depreciacao:anuais.depreciacaoMensal, amortizacao:anuais.amortizacaoMensal},
+      administrativasTotal:despesasAdministrativas,
+      resultadoOperacional:resultadoOperacional, lair:lair, irpj:irpj, csll:csll, das:das,
+      tributosTotal:tributosTotal, resultadoLiquido:resultadoLiquido, ebitda:ebitda, despesasTotais:despesasTotais
+    };
+
+    var recebimentos = anuais.receita, cmvCaixa = anuais.cmv, pagamentoFornecedores = anuais.despesasAdminMensalTotal;
+    var pagamentoFuncionarios = anuais.funcionariosCash, recolhimentoTributos = tributosTotal, beneficiosCaixa = anuais.beneficiosMensalTotal;
+    var caixaOperacional = recebimentos-cmvCaixa-pagamentoFornecedores-pagamentoFuncionarios-recolhimentoTributos-beneficiosCaixa;
+    var aquisicaoImobilizado = capexTotal, caixaInvestimentos = -aquisicaoImobilizado;
+    var integralizacaoCapital = capitalTotal, caixaFinanciamentos = integralizacaoCapital;
+    var aumentoCaixa = caixaOperacional+caixaInvestimentos+caixaFinanciamentos;
+    var fluxo = {
+      recebimentos:recebimentos, cmvCaixa:cmvCaixa, pagamentoFornecedores:pagamentoFornecedores,
+      pagamentoFuncionarios:pagamentoFuncionarios, recolhimentoTributos:recolhimentoTributos, beneficiosCaixa:beneficiosCaixa,
+      caixaOperacional:caixaOperacional, aquisicaoImobilizado:aquisicaoImobilizado, caixaInvestimentos:caixaInvestimentos,
+      integralizacaoCapital:integralizacaoCapital, caixaFinanciamentos:caixaFinanciamentos, aumentoCaixa:aumentoCaixa,
+      disponibilidadesFinal:aumentoCaixa
+    };
+
+    var imobBruto = { "Terrenos":contasPorTipo("Terrenos"), "Edificações":contasPorTipo("Edificações"),
+      "Veículos":contasPorTipo("Veículos"), "Móveis e Utensílios":contasPorTipo("Móveis e Utensílios"),
+      "Máquinas e Equipamentos":contasPorTipo("Máquinas e Equipamentos"), "Computadores":contasPorTipo("Computadores") };
+    var imobBrutoTotal = Object.keys(imobBruto).reduce(function(a,k){return a+imobBruto[k];},0);
+    var depAcumulada = anuais.depreciacaoMensal, softwareBruto = contasPorTipo("Software"), amortAcumulada = anuais.amortizacaoMensal;
+    var ativoCirc = {bancoCaixa:aumentoCaixa, aplicacaoFinanceira:0, estoqueMercadorias:0, contasReceber:0};
+    var ativoCircTotal = Object.keys(ativoCirc).reduce(function(a,k){return a+ativoCirc[k];},0);
+    var imobLiquido = imobBrutoTotal-depAcumulada, intangivelLiquido = softwareBruto-amortAcumulada;
+    var ativoNaoCircTotal = imobLiquido+intangivelLiquido, totalAtivo = ativoCircTotal+ativoNaoCircTotal;
+    var passivoCirc = {tributosARecolher:0, provisaoFerias:anuais.provisoesNaoCaixa, salariosAPagar:0, contasAPagar:0, outrosAjustes:0};
+    var passivoCircTotal = Object.keys(passivoCirc).reduce(function(a,k){return a+passivoCirc[k];},0);
+    var passivoNaoCirc = {contasAPagarLP:0, emprestimoFinanciamento:0};
+    var passivoNaoCircTotal = Object.keys(passivoNaoCirc).reduce(function(a,k){return a+passivoNaoCirc[k];},0);
+    var pl = {capitalSocial:capitalTotal, lucroPrejuizo:resultadoLiquido};
+    var plTotal = Object.keys(pl).reduce(function(a,k){return a+pl[k];},0);
+    var totalPassivo = passivoCircTotal+passivoNaoCircTotal+plTotal;
+    var balanco = { ativoCirculante:ativoCirc, ativoCirculanteTotal:ativoCircTotal, imobilizadoBruto:imobBruto,
+      imobilizadoBrutoTotal:imobBrutoTotal, depreciacaoAcumulada:depAcumulada, imobilizadoLiquido:imobLiquido,
+      softwareBruto:softwareBruto, amortizacaoAcumulada:amortAcumulada, intangivelLiquido:intangivelLiquido,
+      ativoNaoCirculanteTotal:ativoNaoCircTotal, totalAtivo:totalAtivo, passivoCirculante:passivoCirc,
+      passivoCirculanteTotal:passivoCircTotal, passivoNaoCirculante:passivoNaoCirc, passivoNaoCirculanteTotal:passivoNaoCircTotal,
+      patrimonioLiquido:pl, patrimonioLiquidoTotal:plTotal, totalPassivo:totalPassivo };
+
+    return {dre:dre, fluxo:fluxo, balanco:balanco};
+  }
+  return {simples:build("simples"), presumido:build("presumido"), real:build("real")};
+}
+
+function computeDreMensal(engine){
+  return engine.map(function(m){
+    var tributos = tributosDoMes(m, state.regime);
+    var administrativas = m.despesasAdminMensalTotal+m.depreciacaoMensal+m.amortizacaoMensal;
+    var resultadoBruto = m.receita-m.cmv;
+    var resultadoOperacional = resultadoBruto-m.custoPessoalTotal-administrativas;
+    return {mes:m.mes, receita:m.receita, cmv:m.cmv, resultadoBruto:resultadoBruto, pessoal:m.custoPessoalTotal,
+      administrativas:administrativas, resultadoOperacional:resultadoOperacional, tributos:tributos,
+      resultadoLiquido:resultadoDoMes(m, state.regime)};
+  });
+}
+function computeFluxoMensal(engine){
+  var saldo = 0;
+  return engine.map(function(m){
+    var tributosTotal = tributosDoMes(m, state.regime);
+    var caixaOperacional = m.receita-m.cmv-m.despesasAdminMensalTotal-m.funcionariosCash-tributosTotal-m.beneficiosMensalTotal;
+    var caixaInvestimentos = -m.capexMensal, caixaFinanciamentos = m.capitalMensal;
+    var aumentoCaixa = caixaOperacional+caixaInvestimentos+caixaFinanciamentos;
+    saldo += aumentoCaixa;
+    return {mes:m.mes, recebimentos:m.receita, cmvCaixa:m.cmv, pagamentoFornecedores:m.despesasAdminMensalTotal,
+      pagamentoFuncionarios:m.funcionariosCash, tributosTotal:tributosTotal, beneficiosCaixa:m.beneficiosMensalTotal,
+      caixaOperacional:caixaOperacional, aquisicaoImobilizado:m.capexMensal, caixaInvestimentos:caixaInvestimentos,
+      integralizacaoCapital:m.capitalMensal, caixaFinanciamentos:caixaFinanciamentos, aumentoCaixa:aumentoCaixa, saldoAcumulado:saldo};
+  });
+}
+
+/* ============================================================
+   GRÁFICOS SVG (sem dependências externas)
+   ============================================================ */
+function svgBarChart(data, xKey, yKey, opts){
+  opts = opts||{}; var color = opts.color||"#0d9488", fmt = opts.fmt||fmtMoeda;
+  var W=640,H=280,padL=54,padB=32,padT=12,padR=12;
+  var vals = data.map(function(d){return d[yKey];});
+  var max = Math.max.apply(null, vals.concat([0])), min = Math.min.apply(null, vals.concat([0]));
+  var range = (max-min)||1, plotW=W-padL-padR, plotH=H-padT-padB;
+  var gap = plotW/(data.length||1), barW = Math.min(gap*0.65, 46);
+  var zeroY = padT+plotH*(max/range);
+  var labelStep = data.length>20 ? Math.ceil(data.length/20) : 1;
+  var s = '<svg viewBox="0 0 '+W+' '+H+'" width="100%" height="'+(opts.height||260)+'" preserveAspectRatio="xMidYMid meet">';
+  s += '<line x1="'+padL+'" y1="'+zeroY+'" x2="'+(W-padR)+'" y2="'+zeroY+'" stroke="#cbd5e1"/>';
+  data.forEach(function(d,i){
+    var val=d[yKey]||0, barH=Math.abs(val)/range*plotH;
+    var x = padL+i*gap+(gap-barW)/2, y = val>=0? zeroY-barH : zeroY;
+    s += '<rect x="'+x+'" y="'+y+'" width="'+barW+'" height="'+Math.max(barH,0)+'" fill="'+color+'" rx="3"><title>'+esc(d[xKey])+': '+esc(fmt(val))+'</title></rect>';
+    if (i%labelStep===0) s += '<text x="'+(x+barW/2)+'" y="'+(H-padB+14)+'" font-size="9" text-anchor="middle" fill="#64748b">'+esc(d[xKey])+'</text>';
+  });
+  s += '</svg>';
+  return s;
+}
+function svgLineMulti(data, xKey, series, opts){
+  opts = opts||{}; var fmt = opts.fmt||fmtMoeda;
+  var W=800,H=300,padL=60,padB=32,padT=16,padR=16;
+  var allVals=[]; data.forEach(function(d){ series.forEach(function(s){ allVals.push(d[s.key]||0); }); });
+  var max=Math.max.apply(null, allVals.concat([0])), min=Math.min.apply(null, allVals.concat([0]));
+  var range=(max-min)||1, plotW=W-padL-padR, plotH=H-padT-padB;
+  var stepX = data.length>1? plotW/(data.length-1) : 0;
+  function yFor(v){ return padT+plotH*(max-v)/range; }
+  function xFor(i){ return padL+i*stepX; }
+  var labelStep = data.length>20 ? Math.ceil(data.length/20) : 1;
+  var s = '<svg viewBox="0 0 '+W+' '+H+'" width="100%" height="'+(opts.height||300)+'" preserveAspectRatio="xMidYMid meet">';
+  s += '<line x1="'+padL+'" y1="'+yFor(0)+'" x2="'+(W-padR)+'" y2="'+yFor(0)+'" stroke="#cbd5e1"/>';
+  series.forEach(function(sr){
+    var pts = data.map(function(d,i){ return xFor(i)+','+yFor(d[sr.key]||0); }).join(' ');
+    s += '<polyline points="'+pts+'" fill="none" stroke="'+sr.color+'" stroke-width="2"/>';
+    data.forEach(function(d,i){
+      s += '<circle cx="'+xFor(i)+'" cy="'+yFor(d[sr.key]||0)+'" r="2.5" fill="'+sr.color+'"><title>'+esc(sr.label)+' — '+esc(d[xKey])+': '+esc(fmt(d[sr.key]))+'</title></circle>';
+    });
+  });
+  data.forEach(function(d,i){
+    if (i%labelStep===0) s += '<text x="'+xFor(i)+'" y="'+(H-padB+16)+'" font-size="9" text-anchor="middle" fill="#64748b">'+esc(d[xKey])+'</text>';
+  });
+  s += '</svg>';
+  var legend = '<div style="display:flex;flex-wrap:wrap;gap:14px;justify-content:center;margin-top:6px;">';
+  series.forEach(function(sr){
+    legend += '<div style="display:flex;align-items:center;gap:6px;font-size:0.75rem;color:#475569;"><span style="width:12px;height:2px;background:'+sr.color+';display:inline-block;"></span>'+esc(sr.label)+'</div>';
+  });
+  legend += '</div>';
+  return s+legend;
+}
+function svgPie(data, opts){
+  opts = opts||{};
+  var total = data.reduce(function(a,d){return a+d.valor;},0)||1;
+  var cx=110,cy=110,r=95, angle=-90;
+  var slices = data.map(function(d){
+    var frac = d.valor/total, start=angle; angle += frac*360; var end=angle;
+    var large = frac*360>180?1:0;
+    function toXY(deg){ var rad=deg*Math.PI/180; return [cx+r*Math.cos(rad), cy+r*Math.sin(rad)]; }
+    var p1=toXY(start), p2=toXY(end);
+    var path = frac>=0.999 ? ('M'+cx+','+(cy-r)+' A'+r+','+r+' 0 1 1 '+(cx-0.01)+','+(cy-r)+' Z')
+      : ('M'+cx+','+cy+' L'+p1[0]+','+p1[1]+' A'+r+','+r+' 0 '+large+' 1 '+p2[0]+','+p2[1]+' Z');
+    return {nome:d.nome, cor:d.cor, pct:frac, path:path};
+  });
+  var s = '<div style="display:flex;align-items:center;gap:20px;flex-wrap:wrap;justify-content:center;">';
+  s += '<svg viewBox="0 0 220 220" width="100%" style="max-width:210px" height="'+(opts.height||220)+'">';
+  slices.forEach(function(sl){ s += '<path d="'+sl.path+'" fill="'+sl.cor+'" stroke="#fff" stroke-width="1.5"><title>'+esc(sl.nome)+': '+(sl.pct*100).toFixed(1)+'%</title></path>'; });
+  s += '</svg><div style="font-size:0.78rem;">';
+  slices.forEach(function(sl){
+    s += '<div style="display:flex;align-items:center;gap:8px;margin-bottom:6px;"><span style="width:12px;height:12px;border-radius:2px;background:'+sl.cor+';display:inline-block;"></span><span style="color:#475569;">'+esc(sl.nome)+'</span><span style="font-weight:700;color:#1e293b;margin-left:6px;">'+(sl.pct*100).toFixed(0)+'%</span></div>';
+  });
+  s += '</div></div>';
+  return s;
+}
+function svgHBar(data, labelKey, valueKey, opts){
+  opts = opts||{}; var color = opts.color||"#2563eb", fmt = opts.fmt||fmtMoeda, colorFn = opts.colorFn;
+  var rowH=26, W=640, padL=150, padR=60, H=data.length*rowH+14;
+  var max = Math.max.apply(null, data.map(function(d){return Math.abs(d[valueKey]);}).concat([1]));
+  var plotW = W-padL-padR;
+  var s = '<svg viewBox="0 0 '+W+' '+H+'" width="100%" height="'+H+'" preserveAspectRatio="xMidYMid meet">';
+  data.forEach(function(d,i){
+    var w=(Math.abs(d[valueKey])/max)*plotW, y=i*rowH+5;
+    var fill = colorFn ? colorFn(d,i) : color;
+    s += '<text x="'+(padL-8)+'" y="'+(y+14)+'" font-size="10" text-anchor="end" fill="#475569">'+esc(d[labelKey])+'</text>';
+    s += '<rect x="'+padL+'" y="'+y+'" width="'+Math.max(w,1)+'" height="16" fill="'+fill+'" rx="3"><title>'+esc(d[labelKey])+': '+esc(fmt(d[valueKey]))+'</title></rect>';
+    s += '<text x="'+(padL+w+6)+'" y="'+(y+13)+'" font-size="10" fill="#64748b">'+esc(fmt(d[valueKey]))+'</text>';
+  });
+  s += '</svg>';
+  return s;
+}
+
+/* ============================================================
+   HELPERS DE RENDERIZAÇÃO DE TABELAS
+   ============================================================ */
+function linha(sinal, label, valor, opts){
+  opts = opts||{};
+  var cls = opts.bold ? ' class="bold"' : '';
+  var td1cls = opts.indent ? ' class="indent"' : '';
+  return '<tr'+cls+'><td'+td1cls+'>'+(sinal?'<span style="color:#94a3b8;margin-right:4px;">'+sinal+'</span>':'')+esc(label)+'</td><td>'+fmtMoeda(valor)+'</td></tr>';
+}
+function linhaSection(label){ return '<tr class="section"><td colspan="2">'+esc(label)+'</td></tr>'; }
+function linhaMensal(label, dados, campo, opts){
+  opts = opts||{};
+  var cls = opts.bold ? ' class="bold"' : '';
+  var acumVal = opts.ehSaldo ? dados[dados.length-1][campo] : somaCampo(dados, campo);
+  var s = '<tr'+cls+'><td>'+esc(label)+'</td>';
+  dados.forEach(function(d){ s += '<td>'+fmtMoeda(d[campo])+'</td>'; });
+  s += '<td class="accum">'+fmtMoeda(acumVal)+'</td></tr>';
+  return s;
+}
+
+/* ============================================================
+   RENDER — PREMISSAS
+   ============================================================ */
+function renderPremissas(){
+  var capitalTotal = capitalTotalCalc(), capexTotal = capexTotalCalc();
+  var html = '';
+
+  html += '<div class="card"><h3>0. Horizonte da Projeção</h3>' +
+    '<p class="muted">Mantendo as premissas iniciais (receita, folha, despesas), o simulador projeta o orçamento por mais tempo. ' +
+    'Além do Ano 1 (informado mês a mês), os meses seguintes replicam a taxa de crescimento mensal da receita definida no item 5, mantendo fixos os demais valores.</p>' +
+    '<div class="row">';
+  [12,24,36,60].forEach(function(n){
+    html += '<button class="btn '+(state.horizonte===n?'btn-teal':'btn-ghost')+'" onclick="App.setHorizonte('+n+')">'+n+' meses ('+(n>12?(n/12)+' anos':'1 ano')+')</button>';
+  });
+  html += '</div></div>';
+
+  html += '<div class="card"><h3>1. Constituição de Capital</h3>' +
+    '<p class="muted">O capital social integralizado é registrado 100% em Banco/Caixa como disponibilidade financeira inicial.</p>' +
+    '<div class="grid grid-4" style="margin-bottom:12px;">' +
+    '<label class="field"><span>Capital Social Inicial (Janeiro)</span><input type="number" value="'+state.capitalInicial+'" oninput="App.setCapitalInicial(this.value)"></label>' +
+    '<div style="grid-column:span 3;align-self:end;font-size:0.85rem;color:#475569;">Capital total integralizado: <b id="capitalTotalDisplay">'+fmtMoeda(capitalTotal)+'</b></div>' +
+    '</div><span class="muted" style="display:block;margin-bottom:6px;">Aportes posteriores por mês</span><div class="grid grid-6">';
+  MESES.forEach(function(m,i){
+    html += '<label class="field"><span>'+m+'</span><input type="number" value="'+state.aportes[i]+'" oninput="App.setAporte('+i+',this.value)"></label>';
+  });
+  html += '</div></div>';
+
+  html += '<div class="card"><h3>2. Aquisição de Ativos (Capex)</h3>';
+  state.ativos.forEach(function(a){
+    html += '<div class="item-row grid grid-6">' +
+      '<label class="field"><span>Tipo de Ativo</span><select onchange="App.updateAtivo(\''+a.id+'\',\'tipo\',this.value)">' +
+      Object.keys(TIPOS_ATIVO).map(function(t){ return '<option '+(t===a.tipo?'selected':'')+'>'+t+'</option>'; }).join('') + '</select></label>' +
+      '<div class="muted">Grupo contábil:<br><b style="color:#334155;">'+TIPOS_ATIVO[a.tipo].grupo+'</b></div>' +
+      '<label class="field"><span>Valor (R$)</span><input type="number" value="'+a.valor+'" oninput="App.updateAtivoSilent(\''+a.id+'\',\'valor\',this.value)"></label>' +
+      '<label class="field"><span>Taxa anual (%)</span><input type="number" step="0.01" value="'+a.taxaAnual+'" oninput="App.updateAtivoSilent(\''+a.id+'\',\'taxaAnual\',this.value)"></label>' +
+      '<label class="field"><span>Mês de aquisição</span><select onchange="App.updateAtivoSilent(\''+a.id+'\',\'mesAquisicao\',this.value)">' +
+      seqOptions(state.horizonte, a.mesAquisicao) + '</select></label>' +
+      '<button class="btn-remove" onclick="App.removeAtivo(\''+a.id+'\')">Remover</button>' +
+      '</div>';
+  });
+  html += '<div class="row" style="justify-content:space-between;"><button class="btn-link" onclick="App.addAtivo()">+ Adicionar ativo</button>' +
+    '<div style="font-size:0.85rem;color:#475569;">Capex total: <b>'+fmtMoeda(capexTotal)+'</b></div></div></div>';
+
+  html += '<div class="card"><h3>3. Folha de Pagamento (encargos calculados automaticamente)</h3>';
+  state.funcionarios.forEach(function(f){
+    html += '<div class="item-row grid grid-6">' +
+      '<label class="field"><span>Cargo</span><input type="text" value="'+esc(f.cargo)+'" oninput="App.updateFuncSilent(\''+f.id+'\',\'cargo\',this.value)"></label>' +
+      '<label class="field"><span>Salário (R$)</span><input type="number" value="'+f.salario+'" oninput="App.updateFuncSilent(\''+f.id+'\',\'salario\',this.value)"></label>' +
+      '<label class="field"><span>Quantidade</span><input type="number" value="'+f.quantidade+'" oninput="App.updateFuncSilent(\''+f.id+'\',\'quantidade\',this.value)"></label>' +
+      '<label class="field"><span>Mês de admissão</span><select onchange="App.updateFuncSilent(\''+f.id+'\',\'mesInicio\',this.value)">' +
+      seqOptions(state.horizonte, f.mesInicio) + '</select></label>' +
+      '<div class="muted">Custo mensal (c/ encargos):<br><b style="color:#334155;">'+fmtMoeda(f.salario*f.quantidade*1.6813)+'</b></div>' +
+      '<button class="btn-remove" onclick="App.removeFuncionario(\''+f.id+'\')">Remover</button>' +
+      '</div>';
+  });
+  html += '<button class="btn-link" onclick="App.addFuncionario()">+ Adicionar funcionário</button>' +
+    '<div class="grid grid-3" style="margin-top:16px;padding-top:14px;border-top:1px solid #e2e8f0;">' +
+    '<label class="field"><span>Comissão sobre receita (%)</span><input type="number" step="0.1" value="'+state.comissaoPercent+'" oninput="App.setSilent(\'comissaoPercent\',this.value)"></label>' +
+    '<label class="field"><span>Pró-labore mensal (R$)</span><input type="number" value="'+state.proLaboreValor+'" oninput="App.setSilent(\'proLaboreValor\',this.value)"></label>' +
+    '<label class="field"><span>Qtd. sócios com pró-labore</span><input type="number" value="'+state.proLaboreQtd+'" oninput="App.setSilent(\'proLaboreQtd\',this.value)"></label>' +
+    '</div>' +
+    '<div class="grid grid-3" style="margin-top:12px;">' +
+    '<label class="field"><span>Auxílio Alimentação (R$/mês)</span><input type="number" value="'+state.beneficios.auxilioAlimentacao+'" oninput="App.setBeneficio(\'auxilioAlimentacao\',this.value)"></label>' +
+    '<label class="field"><span>Plano de Saúde (R$/mês)</span><input type="number" value="'+state.beneficios.planoSaude+'" oninput="App.setBeneficio(\'planoSaude\',this.value)"></label>' +
+    '<label class="field"><span>Seguro de Vida (R$/mês)</span><input type="number" value="'+state.beneficios.seguroVida+'" oninput="App.setBeneficio(\'seguroVida\',this.value)"></label>' +
+    '</div>' +
+    '<div class="grid grid-3" style="margin-top:12px;">' +
+    '<label class="field"><span>Insalubridade (R$/mês)</span><input type="number" value="'+state.adicionais.insalubridade+'" oninput="App.setAdicional(\'insalubridade\',this.value)"></label>' +
+    '<label class="field"><span>Periculosidade (R$/mês)</span><input type="number" value="'+state.adicionais.periculosidade+'" oninput="App.setAdicional(\'periculosidade\',this.value)"></label>' +
+    '<label class="field"><span>Adicional Noturno (R$/mês)</span><input type="number" value="'+state.adicionais.adicionalNoturno+'" oninput="App.setAdicional(\'adicionalNoturno\',this.value)"></label>' +
+    '</div>' +
+    '<div class="callout" style="margin-top:14px;"><b>Encargos automáticos:</b> FGTS 8% · INSS Patronal 25,8% · Provisão de 13º (folha/12) com INSS 25,8% e FGTS 8% sobre a provisão · ' +
+    'Provisão de Férias (folha×1,33333/12) com INSS 25,8% e FGTS 8%. Sobre o pró-labore incide apenas INSS Patronal de 20% (sem FGTS).</div>' +
+    '</div>';
+
+  html += '<div class="card"><h3>4. Despesas Administrativas (Plano de Contas)</h3>' +
+    '<p class="muted">As despesas são lançadas a partir do plano de contas da empresa. Para incluir uma despesa nova, cadastre a conta contábil antes de lançar o valor.</p>' +
+    '<div style="background:#f8fafc;border-radius:10px;padding:12px;margin-bottom:14px;">' +
+    '<span class="muted" style="display:block;margin-bottom:8px;">Plano de Contas — Despesas Administrativas</span><div>';
+  state.planoContas.forEach(function(c){
+    html += '<span class="chip">'+esc(c)+'<button onclick="App.removeContaPlano(\''+esc(c).replace(/'/g,"\\'")+'\')" title="Remover">×</button></span>';
+  });
+  html += '</div><div class="row" style="margin-top:8px;">' +
+    '<input type="text" id="novaContaInput" placeholder="Nova conta contábil (ex.: Frete e Logística)" style="flex:1;">' +
+    '<button class="btn btn-dark" onclick="App.addContaPlano()">+ Incluir no plano</button></div></div>';
+  state.despesas.forEach(function(d){
+    html += '<div class="item-row grid grid-4">' +
+      '<label class="field"><span>Conta (plano de contas)</span><select onchange="App.updateDespesaSilent(\''+d.id+'\',\'conta\',this.value)">' +
+      state.planoContas.map(function(c){ return '<option '+(c===d.conta?'selected':'')+'>'+esc(c)+'</option>'; }).join('') + '</select></label>' +
+      '<label class="field"><span>Valor mensal (R$)</span><input type="number" value="'+d.valorMensal+'" oninput="App.updateDespesaSilent(\''+d.id+'\',\'valorMensal\',this.value)"></label>' +
+      '<button class="btn-remove" onclick="App.removeDespesa(\''+d.id+'\')">Remover</button>' +
+      '</div>';
+  });
+  html += '<button class="btn-link" onclick="App.addDespesa()">+ Lançar despesa</button></div>';
+
+  html += '<div class="card"><h3>5. Receita e Enquadramento Tributário</h3>';
+  if (state.horizonte>12){
+    html += '<div class="callout">Os 12 meses abaixo definem o Ano 1. Do mês 13 em diante, a receita é projetada aplicando o mesmo "Crescimento mensal (%)" ' +
+      'sobre o valor de dezembro do Ano 1, mantendo as demais premissas (folha, despesas, CMV) constantes ao longo dos '+state.horizonte+' meses simulados.</div>';
+  }
+  html += '<div class="grid grid-4" style="margin-bottom:12px;">' +
+    '<label class="field"><span>Anexo do Simples Nacional</span><select onchange="App.setSilentNoParse(\'anexoSimples\',this.value)">' +
+    Object.keys(TABELAS_SIMPLES).map(function(a){ return '<option '+(a===state.anexoSimples?'selected':'')+'>'+a+'</option>'; }).join('') + '</select></label>' +
+    '<label class="field"><span>Natureza da atividade (Presumido/Real)</span><select onchange="App.setSilentNoParse(\'atividade\',this.value)">' +
+    '<option value="servicos" '+(state.atividade==="servicos"?"selected":"")+'>Serviços</option>' +
+    '<option value="comercio" '+(state.atividade==="comercio"?"selected":"")+'>Comércio</option></select></label>' +
+    '<label class="field"><span>CMV / CSP (% da receita)</span><input type="number" step="0.1" value="'+state.cmvPercent+'" oninput="App.setSilent(\'cmvPercent\',this.value)"></label>' +
+    '<label class="field"><span>ISS / ICMS (% da receita)</span><input type="number" step="0.1" value="'+state.issIcms+'" oninput="App.setSilent(\'issIcms\',this.value)"></label>' +
+    '</div>' +
+    '<div class="row" style="background:#f8fafc;border-radius:10px;padding:12px;margin-bottom:14px;">' +
+    '<label class="field" style="flex:1;min-width:140px;"><span>Receita base (mês 1)</span><input type="number" id="receitaBaseInput" value="'+state.receitaBase+'"></label>' +
+    '<label class="field" style="flex:1;min-width:140px;"><span>Crescimento mensal (%)</span><input type="number" step="0.1" id="crescimentoInput" value="'+state.crescimento+'"></label>' +
+    '<button class="btn btn-teal" onclick="App.aplicarQuickFill()">Preencher os 12 meses</button>' +
+    '</div><div class="grid grid-6">';
+  state.receitaMensal.forEach(function(v,i){
+    html += '<label class="field"><span>'+MESES[i]+'</span><input type="number" value="'+v+'" oninput="App.setReceitaMesSilent('+i+',this.value)"></label>';
+  });
+  html += '</div></div>';
+
+  return html;
+}
+function seqOptions(n, selected){
+  var s = '';
+  for (var i=1;i<=n;i++){ s += '<option value="'+i+'" '+(i===selected?'selected':'')+'>'+getMesLabel(i-1,n)+'</option>'; }
+  return s;
+}
+
+/* ============================================================
+   RENDER — DRE
+   ============================================================ */
+function horizonteLabel(){
+  var anos = state.horizonte/12;
+  return state.horizonte===12 ? "no Ano 1" : ("em "+state.horizonte+" meses ("+anos+" anos)");
+}
+function regimeButtons(){
+  var labels = {simples:"Simples Nacional", presumido:"Lucro Presumido", real:"Lucro Real"};
+  var s = '<div class="row" style="margin-bottom:16px;">';
+  Object.keys(labels).forEach(function(k){
+    s += '<button class="btn '+(state.regime===k?'btn-teal':'btn-ghost')+'" onclick="App.setRegime(\''+k+'\')">'+labels[k]+'</button>';
+  });
+  return s+'</div>';
+}
+function renderDRE(engine, anuais, dadosRegime, melhor, planoContas, despesasPorConta){
+  var rd = dadosRegime[state.regime];
+  var html = '<div class="card"><h3>Demonstração do Resultado do Exercício (DRE) — '+horizonteLabel()+'</h3>';
+  html += '<div class="row" style="margin-bottom:16px;flex-wrap:wrap;">';
+  ["simples","presumido","real"].forEach(function(k){
+    var labels = {simples:"Simples Nacional", presumido:"Lucro Presumido", real:"Lucro Real"};
+    html += '<button class="btn '+(state.regime===k?'btn-teal':'btn-ghost')+'" onclick="App.setRegime(\''+k+'\')">'+labels[k]+'</button>';
+  });
+  html += '<span style="width:1px;height:24px;background:#e2e8f0;margin:0 4px;"></span>';
+  html += '<button class="btn '+(state.visaoDRE==="consolidado"?"btn-dark":"btn-ghost")+'" onclick="App.setVisaoDRE(\'consolidado\')">Consolidado (horizonte completo)</button>';
+  html += '<button class="btn '+(state.visaoDRE==="mensal"?"btn-dark":"btn-ghost")+'" onclick="App.setVisaoDRE(\'mensal\')">Mensal com acumulado anual</button>';
+  var totalAnos = Math.max(1, Math.round(state.horizonte/12));
+  if (state.visaoDRE==="mensal" && totalAnos>1){
+    html += '<span style="margin-left:auto;display:flex;gap:4px;">';
+    for (var a=1;a<=totalAnos;a++){ html += '<button class="btn '+(state.anoView===a?'btn-teal':'btn-ghost')+'" onclick="App.setAno('+a+')" style="padding:5px 10px;font-size:0.75rem;">Ano '+a+'</button>'; }
+    html += '</span>';
+  }
+  html += '</div>';
+
+  if (state.visaoDRE==="mensal"){
+    var anoAtual = Math.min(state.anoView, totalAnos);
+    var dreMensal = computeDreMensal(engine);
+    var fatia = dreMensal.slice((anoAtual-1)*12, anoAtual*12);
+    html += '<div class="tblwrap"><table><thead><tr><th style="text-align:left;">Linha</th>';
+    fatia.forEach(function(d){ html += '<th>'+d.mes+'</th>'; });
+    html += '<th class="accum">Acum. Ano '+anoAtual+'</th></tr></thead><tbody>';
+    html += linhaMensal("(+) Receita Bruta", fatia, "receita");
+    html += linhaMensal("(-) CMV / CSP", fatia, "cmv");
+    html += linhaMensal("(=) Resultado Bruto", fatia, "resultadoBruto", {bold:true});
+    html += linhaMensal("(-) Despesas de Pessoal", fatia, "pessoal");
+    html += linhaMensal("(-) Despesas Administrativas", fatia, "administrativas");
+    html += linhaMensal("(=) Resultado Operacional", fatia, "resultadoOperacional", {bold:true});
+    html += linhaMensal(state.regime==="simples"?"(-) DAS - Simples Nacional":"(-) IRPJ+CSLL+PIS+COFINS+ISS/ICMS", fatia, "tributos");
+    html += linhaMensal("(=) Resultado Líquido", fatia, "resultadoLiquido", {bold:true});
+    html += '</tbody></table></div>';
+  } else {
+    html += '<div class="tblwrap"><table><tbody>';
+    html += linha("(+)","Receita Bruta de Vendas e ou Serviços", rd.dre.receitaBruta);
+    if (state.regime!=="simples"){
+      html += linha("(-)","PIS/Pasep", rd.dre.pis);
+      html += linha("(-)","COFINS", rd.dre.cofins);
+      html += linha("(-)","ISS", rd.dre.iss);
+      html += linha("(-)","ICMS", rd.dre.icms);
+    }
+    html += linha("(=)","Receita Líquida", rd.dre.receitaLiquida, {bold:true});
+    html += linha("(-)","Custos das Mercadorias ou Serviços (CMV)", rd.dre.cmv);
+    html += linha("(=)","Resultado Bruto", rd.dre.resultadoBruto, {bold:true});
+    html += linhaSection("Despesas Operacionais — Pessoal");
+    var p = rd.dre.pessoal;
+    html += linha("(-)","Salário Contratual", p.salarioContratual, {indent:true});
+    html += linha("(-)","Pró-Labore", p.proLabore, {indent:true});
+    html += linha("(-)","FGTS", p.fgts, {indent:true});
+    html += linha("(-)","FGTS 13º", p.fgts13, {indent:true});
+    html += linha("(-)","FGTS Férias", p.fgtsFerias, {indent:true});
+    html += linha("(-)","INSS Patronal", p.inssPatronal, {indent:true});
+    html += linha("(-)","INSS 13º", p.inss13, {indent:true});
+    html += linha("(-)","INSS Férias", p.inssFerias, {indent:true});
+    html += linha("(-)","Provisão 13º", p.provisao13, {indent:true});
+    html += linha("(-)","Provisão Férias", p.provisaoFerias, {indent:true});
+    html += linha("(-)","Auxílio Alimentação", p.auxilioAlimentacao, {indent:true});
+    html += linha("(-)","Plano de Saúde", p.planoSaude, {indent:true});
+    html += linha("(-)","Seguro de Vida", p.seguroVida, {indent:true});
+    html += linha("(-)","Insalubridade", p.insalubridade, {indent:true});
+    html += linha("(-)","Periculosidade", p.periculosidade, {indent:true});
+    html += linha("(-)","Adicional Noturno", p.adicionalNoturno, {indent:true});
+    html += linha(null,"Subtotal Pessoal", rd.dre.pessoalTotal, {bold:true});
+    html += linhaSection("Despesas Operacionais — Administrativas");
+    html += linha("(-)","Depreciação", rd.dre.administrativas.depreciacao, {indent:true});
+    html += linha("(-)","Amortização", rd.dre.administrativas.amortizacao, {indent:true});
+    planoContas.forEach(function(c){ if (despesasPorConta[c]>0) html += linha("(-)", c, despesasPorConta[c], {indent:true}); });
+    html += linha(null,"Subtotal Administrativas", rd.dre.administrativasTotal, {bold:true});
+    html += linha("(=)","Resultado Operacional Líquido", rd.dre.resultadoOperacional, {bold:true});
+    html += linha("(=)","Lucro antes do IRPJ e da CSLL (LAIR)", rd.dre.lair, {bold:true});
+    if (state.regime==="simples") html += linha("(-)","DAS - Simples Nacional", rd.dre.das);
+    else { html += linha("(-)","IRPJ", rd.dre.irpj); html += linha("(-)","CSLL", rd.dre.csll); }
+    html += '<tr class="bold" style="border-top:2px solid #cbd5e1;"><td>(=) Resultado Líquido</td><td>'+fmtMoeda(rd.dre.resultadoLiquido)+'</td></tr>';
+    html += '<tr><td style="color:#64748b;">EBITDA</td><td style="color:#64748b;">'+fmtMoeda(rd.dre.ebitda)+'</td></tr>';
+    html += '<tr><td style="color:#64748b;">Despesas Totais</td><td style="color:#64748b;">'+fmtMoeda(rd.dre.despesasTotais)+'</td></tr>';
+    html += '</tbody></table></div>';
+  }
+
+  html += '<div class="grid grid-3" style="margin-top:18px;text-align:center;font-size:0.78rem;">';
+  ["simples","presumido","real"].forEach(function(k){
+    var label = k==="simples"?"Simples":k==="presumido"?"Presumido":"Real";
+    html += '<div class="stat-card" style="'+(k===melhor.key?'border-color:#5eead4;background:#f0fdfa;':'')+'padding:12px;">' +
+      '<div style="color:#64748b;">'+label+'</div><div style="font-weight:600;color:#0f172a;margin-top:4px;">'+fmtMoeda(dadosRegime[k].dre.resultadoLiquido)+'</div></div>';
+  });
+  html += '</div></div>';
+  return html;
+}
+
+/* ============================================================
+   RENDER — BALANÇO
+   ============================================================ */
+function renderBalanco(dadosRegime){
+  var rd = dadosRegime[state.regime];
+  var html = '<div class="card"><h3>Balanço Patrimonial (posição ao final do horizonte simulado — '+horizonteLabel()+')</h3>';
+  html += regimeButtonsGeneric();
+  html += '<div class="grid grid-2">';
+  html += '<div><h4 style="font-size:0.78rem;text-transform:uppercase;color:#64748b;margin-bottom:8px;">Ativo</h4><table><tbody>';
+  html += '<tr><td colspan="2" style="font-weight:600;color:#334155;">Ativo Circulante</td></tr>';
+  html += linha(null,"Banco/Caixa", rd.balanco.ativoCirculante.bancoCaixa, {indent:true});
+  html += linha(null,"Aplicação Financeira", rd.balanco.ativoCirculante.aplicacaoFinanceira, {indent:true});
+  html += linha(null,"Estoque de Mercadorias", rd.balanco.ativoCirculante.estoqueMercadorias, {indent:true});
+  html += linha(null,"Contas a Receber", rd.balanco.ativoCirculante.contasReceber, {indent:true});
+  html += linha(null,"Total Circulante", rd.balanco.ativoCirculanteTotal, {bold:true});
+  html += '<tr><td colspan="2" style="font-weight:600;color:#334155;padding-top:12px;">Ativo Não Circulante — Imobilizado</td></tr>';
+  Object.keys(rd.balanco.imobilizadoBruto).forEach(function(k){ if (rd.balanco.imobilizadoBruto[k]>0) html += linha(null,k, rd.balanco.imobilizadoBruto[k], {indent:true}); });
+  html += linha(null,"(-) Depreciação Acumulada", -rd.balanco.depreciacaoAcumulada, {indent:true});
+  html += linha(null,"Imobilizado Líquido", rd.balanco.imobilizadoLiquido, {bold:true});
+  html += '<tr><td colspan="2" style="font-weight:600;color:#334155;padding-top:12px;">Intangível</td></tr>';
+  html += linha(null,"Software", rd.balanco.softwareBruto, {indent:true});
+  html += linha(null,"(-) Amortização Acumulada", -rd.balanco.amortizacaoAcumulada, {indent:true});
+  html += linha(null,"Intangível Líquido", rd.balanco.intangivelLiquido, {bold:true});
+  html += '<tr class="bold" style="border-top:2px solid #cbd5e1;"><td>TOTAL DO ATIVO</td><td>'+fmtMoeda(rd.balanco.totalAtivo)+'</td></tr>';
+  html += '</tbody></table></div>';
+
+  html += '<div><h4 style="font-size:0.78rem;text-transform:uppercase;color:#64748b;margin-bottom:8px;">Passivo</h4><table><tbody>';
+  html += '<tr><td colspan="2" style="font-weight:600;color:#334155;">Passivo Circulante</td></tr>';
+  var pc = rd.balanco.passivoCirculante;
+  html += linha(null,"Tributos a Recolher", pc.tributosARecolher, {indent:true});
+  html += linha(null,"Provisão de Férias", pc.provisaoFerias, {indent:true});
+  html += linha(null,"Salários a Pagar", pc.salariosAPagar, {indent:true});
+  html += linha(null,"Contas a Pagar", pc.contasAPagar, {indent:true});
+  html += linha(null,"Outros ajustes", pc.outrosAjustes, {indent:true});
+  html += linha(null,"Total Circulante", rd.balanco.passivoCirculanteTotal, {bold:true});
+  html += '<tr><td colspan="2" style="font-weight:600;color:#334155;padding-top:12px;">Passivo Não Circulante</td></tr>';
+  html += linha(null,"Contas a Pagar LP", rd.balanco.passivoNaoCirculante.contasAPagarLP, {indent:true});
+  html += linha(null,"Empréstimo/Financiamento", rd.balanco.passivoNaoCirculante.emprestimoFinanciamento, {indent:true});
+  html += linha(null,"Total Não Circulante", rd.balanco.passivoNaoCirculanteTotal, {bold:true});
+  html += '<tr><td colspan="2" style="font-weight:600;color:#334155;padding-top:12px;">Patrimônio Líquido</td></tr>';
+  html += linha(null,"Capital Social", rd.balanco.patrimonioLiquido.capitalSocial, {indent:true});
+  html += linha(null,"Lucro/Prejuízo", rd.balanco.patrimonioLiquido.lucroPrejuizo, {indent:true});
+  html += linha(null,"Total PL", rd.balanco.patrimonioLiquidoTotal, {bold:true});
+  html += '<tr class="bold" style="border-top:2px solid #cbd5e1;"><td>TOTAL DO PASSIVO</td><td>'+fmtMoeda(rd.balanco.totalPassivo)+'</td></tr>';
+  html += '</tbody></table></div></div>';
+  html += '<p class="note">Modelo simplificado: não contempla estoques, contas a receber/pagar de operações a prazo, aplicações financeiras nem empréstimos — extensões previstas para versões futuras do simulador.</p>';
+  html += '</div>';
+  return html;
+}
+function regimeButtonsGeneric(){
+  var labels = {simples:"Simples Nacional", presumido:"Lucro Presumido", real:"Lucro Real"};
+  var s = '<div class="row" style="margin-bottom:16px;">';
+  Object.keys(labels).forEach(function(k){ s += '<button class="btn '+(state.regime===k?'btn-teal':'btn-ghost')+'" onclick="App.setRegime(\''+k+'\')">'+labels[k]+'</button>'; });
+  return s+'</div>';
+}
+
+/* ============================================================
+   RENDER — FLUXO DE CAIXA
+   ============================================================ */
+function renderFluxo(engine, dadosRegime){
+  var rd = dadosRegime[state.regime];
+  var html = '<div class="card"><h3>Fluxo de Caixa — Modelo Direto ('+horizonteLabel()+')</h3>';
+  html += '<div class="row" style="margin-bottom:16px;flex-wrap:wrap;">';
+  var labels = {simples:"Simples Nacional", presumido:"Lucro Presumido", real:"Lucro Real"};
+  Object.keys(labels).forEach(function(k){ html += '<button class="btn '+(state.regime===k?'btn-teal':'btn-ghost')+'" onclick="App.setRegime(\''+k+'\')">'+labels[k]+'</button>'; });
+  html += '<span style="width:1px;height:24px;background:#e2e8f0;margin:0 4px;"></span>';
+  html += '<button class="btn '+(state.visaoFluxo==="consolidado"?"btn-dark":"btn-ghost")+'" onclick="App.setVisaoFluxo(\'consolidado\')">Consolidado (horizonte completo)</button>';
+  html += '<button class="btn '+(state.visaoFluxo==="mensal"?"btn-dark":"btn-ghost")+'" onclick="App.setVisaoFluxo(\'mensal\')">Mensal com acumulado anual</button>';
+  var totalAnos = Math.max(1, Math.round(state.horizonte/12));
+  if (state.visaoFluxo==="mensal" && totalAnos>1){
+    html += '<span style="margin-left:auto;display:flex;gap:4px;">';
+    for (var a=1;a<=totalAnos;a++){ html += '<button class="btn '+(state.anoView===a?'btn-teal':'btn-ghost')+'" onclick="App.setAno('+a+')" style="padding:5px 10px;font-size:0.75rem;">Ano '+a+'</button>'; }
+    html += '</span>';
+  }
+  html += '</div>';
+
+  if (state.visaoFluxo==="mensal"){
+    var anoAtual = Math.min(state.anoView, totalAnos);
+    var fluxoMensal = computeFluxoMensal(engine);
+    var fatia = fluxoMensal.slice((anoAtual-1)*12, anoAtual*12);
+    html += '<div class="tblwrap"><table><thead><tr><th style="text-align:left;">Linha</th>';
+    fatia.forEach(function(d){ html += '<th>'+d.mes+'</th>'; });
+    html += '<th class="accum">Acum. Ano '+anoAtual+'</th></tr></thead><tbody>';
+    html += '<tr><td colspan="'+(fatia.length+2)+'" style="font-weight:600;color:#64748b;font-size:0.72rem;text-transform:uppercase;padding-top:8px;">Atividades Operacionais</td></tr>';
+    html += linhaMensal("(+) Recebimentos de Clientes", fatia, "recebimentos");
+    html += linhaMensal("(-) CMV ou CPV", fatia, "cmvCaixa");
+    html += linhaMensal("(-) Pagamento de Fornecedores", fatia, "pagamentoFornecedores");
+    html += linhaMensal("(-) Pagamento a Funcionários e pró-labore", fatia, "pagamentoFuncionarios");
+    html += linhaMensal("(-) Recolhimento de Tributos", fatia, "tributosTotal");
+    html += linhaMensal("(-) Benefícios a Funcionários", fatia, "beneficiosCaixa");
+    html += linhaMensal("(=) Caixa das Operações", fatia, "caixaOperacional", {bold:true});
+    html += '<tr><td colspan="'+(fatia.length+2)+'" style="font-weight:600;color:#64748b;font-size:0.72rem;text-transform:uppercase;padding-top:12px;">Atividades de Investimentos</td></tr>';
+    html += linhaMensal("(-) Aquisição de Ativo Imobilizado/Intangível", fatia, "aquisicaoImobilizado");
+    html += linhaMensal("(=) Caixa dos Investimentos", fatia, "caixaInvestimentos", {bold:true});
+    html += '<tr><td colspan="'+(fatia.length+2)+'" style="font-weight:600;color:#64748b;font-size:0.72rem;text-transform:uppercase;padding-top:12px;">Atividades de Financiamentos</td></tr>';
+    html += linhaMensal("(+) Integralização de Capital", fatia, "integralizacaoCapital");
+    html += linhaMensal("(=) Caixa dos Financiamentos", fatia, "caixaFinanciamentos", {bold:true});
+    html += linhaMensal("Aumento / Diminuição nas Disponibilidades", fatia, "aumentoCaixa", {bold:true});
+    html += linhaMensal("Saldo de Caixa Acumulado (fim do mês)", fatia, "saldoAcumulado", {bold:true, ehSaldo:true});
+    html += '</tbody></table></div>';
+  } else {
+    html += '<div class="tblwrap"><table style="max-width:640px;"><tbody>';
+    html += '<tr><td colspan="2" style="font-weight:600;color:#334155;">Das Atividades Operacionais</td></tr>';
+    html += linha("(+)","Recebimentos de Clientes", rd.fluxo.recebimentos, {indent:true});
+    html += linha("(-)","CMV ou CPV", rd.fluxo.cmvCaixa, {indent:true});
+    html += linha("(-)","Pagamento de Fornecedores", rd.fluxo.pagamentoFornecedores, {indent:true});
+    html += linha("(-)","Pagamento a Funcionários e pró-labore", rd.fluxo.pagamentoFuncionarios, {indent:true});
+    html += linha("(-)","Recolhimento de Tributos", rd.fluxo.recolhimentoTributos, {indent:true});
+    html += linha("(-)","Benefícios a Funcionários", rd.fluxo.beneficiosCaixa, {indent:true});
+    html += linha("(=)","Caixa Líquido Gerado nas Atividades Operacionais", rd.fluxo.caixaOperacional, {bold:true});
+    html += '<tr><td colspan="2" style="font-weight:600;color:#334155;padding-top:10px;">Das Atividades de Investimentos</td></tr>';
+    html += linha("(+)","Recebimento de Venda do Imobilizado", 0, {indent:true});
+    html += linha("(-)","Aquisição de Ativo Imobilizado e Intangível", rd.fluxo.aquisicaoImobilizado, {indent:true});
+    html += linha("(+)","Recebimento de Dividendos", 0, {indent:true});
+    html += linha("(=)","Caixa Líquido Gerado nas Atividades de Investimentos", rd.fluxo.caixaInvestimentos, {bold:true});
+    html += '<tr><td colspan="2" style="font-weight:600;color:#334155;padding-top:10px;">Das Atividades de Financiamentos</td></tr>';
+    html += linha("(+)","Empréstimos", 0, {indent:true});
+    html += linha("(-)","Empréstimos", 0, {indent:true});
+    html += linha("(+)","Emissão de Debêntures", 0, {indent:true});
+    html += linha("(+)","Integralização de Capital", rd.fluxo.integralizacaoCapital, {indent:true});
+    html += linha("(-)","Pagamento de Dividendos", 0, {indent:true});
+    html += linha("(=)","Caixa Líquido Gerado nas Atividades de Financiamentos", rd.fluxo.caixaFinanciamentos, {bold:true});
+    html += '<tr class="bold" style="border-top:2px solid #cbd5e1;"><td>Aumento / Diminuição nas Disponibilidades</td><td>'+fmtMoeda(rd.fluxo.aumentoCaixa)+'</td></tr>';
+    html += linha(null,"Disponibilidades no início do período", 0);
+    html += '<tr class="bold"><td>Disponibilidades no final do período</td><td>'+fmtMoeda(rd.fluxo.disponibilidadesFinal)+'</td></tr>';
+    html += '</tbody></table></div>';
+  }
+  html += '</div>';
+  return html;
+}
+
+/* ============================================================
+   RENDER — DETALHE MENSAL
+   ============================================================ */
+function renderMensal(engine){
+  var html = '<div class="card"><h3>Simples Nacional — Detalhe Mensal (RBT12 / Fator R / Faixa / Alíquota Efetiva)</h3><div class="tblwrap"><table><thead><tr>' +
+    '<th style="text-align:left;">Mês</th><th>Receita</th><th>RBT12</th><th>Fator R</th><th style="text-align:left;">Anexo aplicado</th><th>Faixa</th><th>Alíq. Nominal</th><th>Alíq. Efetiva</th><th>DAS a pagar</th></tr></thead><tbody>';
+  engine.forEach(function(m){
+    html += '<tr><td style="text-align:left;">'+m.mes+'</td><td>'+fmtMoeda(m.receita)+'</td><td>'+fmtMoeda(m.rbt12)+'</td><td>'+fmtPct(m.fatorR)+'</td>' +
+      '<td style="text-align:left;">'+m.anexoEfetivo+'</td><td>'+m.faixa+'</td><td>'+fmtPct(m.aliqNominal)+'</td><td>'+fmtPct(m.aliqEf)+'</td><td style="font-weight:600;">'+fmtMoeda(m.dasSimples)+'</td></tr>';
+  });
+  html += '</tbody></table></div></div>';
+
+  html += '<div class="card"><h3>Resultado Líquido Mensal por Regime</h3>';
+  html += svgLineMulti(engine.map(function(m){ return {mes:m.mes, s:Math.round(m.lucroSimples), p:Math.round(m.lucroPresumido), r:Math.round(m.lucroReal)}; }), "mes",
+    [{key:"s",color:"#0d9488",label:"Simples"},{key:"p",color:"#2563eb",label:"Presumido"},{key:"r",color:"#dc2626",label:"Real"}], {fmt:fmtMoeda});
+  html += '</div>';
+  return html;
+}
+
+/* ============================================================
+   RENDER — INDICADORES
+   ============================================================ */
+function renderIndicadores(engine, anuais, dadosRegime, melhor, despesasPorConta){
+  var capitalTotal = capitalTotalCalc();
+  var rdMelhor = dadosRegime[melhor.key];
+  var margemLiquidaEmpresa = melhor.lucro/(anuais.receita||1);
+  var roeTotalPeriodo = melhor.lucro/(capitalTotal||1);
+  var roeEmpresa = roeTotalPeriodo*(12/state.horizonte);
+  var ebitdaEmpresa = rdMelhor.dre.ebitda;
+  var margemEbitdaEmpresa = ebitdaEmpresa/(anuais.receita||1);
+  var setorSel = SETORES_MERCADO[state.setorMercado];
+  var totalDespesas = rdMelhor.dre.cmv+rdMelhor.dre.pessoalTotal+rdMelhor.dre.administrativasTotal+rdMelhor.dre.tributosTotal;
+
+  var REFS = {
+    cdi:{label:"CDI (taxa atual anualizada)", valor:BENCHMARKS_MERCADO.cdi.valor},
+    ibovespa:{label:"Ibovespa (variação 12 meses)", valor:BENCHMARKS_MERCADO.ibovespa12m.valor},
+    poupanca:{label:"Poupança (regra atual)", valor:BENCHMARKS_MERCADO.poupanca.valor},
+    inflacao:{label:"Inflação — IPCA (12 meses)", valor:BENCHMARKS_MERCADO.ipca12m.valor},
+    roeSetor:{label:"ROE médio do setor ("+state.setorMercado+")", valor:setorSel.roe}
+  };
+  var ref = REFS[state.indiceReferencia];
+
+  var composicao = [
+    {nome:"CMV/CSP", valor:rdMelhor.dre.cmv, cor:"#94a3b8"},
+    {nome:"Pessoal", valor:rdMelhor.dre.pessoalTotal, cor:"#0d9488"},
+    {nome:"Administrativas", valor:rdMelhor.dre.administrativasTotal, cor:"#2563eb"},
+    {nome:"Tributos", valor:rdMelhor.dre.tributosTotal, cor:"#dc2626"}
+  ].filter(function(d){return d.valor>0;});
+
+  var despesasOrdenadas = Object.keys(despesasPorConta).filter(function(c){return despesasPorConta[c]>0;})
+    .map(function(c){return {conta:c, valor:despesasPorConta[c]};}).sort(function(a,b){return b.valor-a.valor;});
+
+  var html = '<div class="hero"><div class="row" style="justify-content:space-between;align-items:flex-start;">' +
+    '<div><div class="eyebrow">Resumo Executivo</div><h2>'+horizonteLabel()+' · Regime mais vantajoso: '+melhor.nome+'</h2></div>' +
+    '<span class="pill">'+state.horizonte+' meses simulados</span></div>' +
+    '<div class="hero-grid">' +
+    '<div class="hero-stat"><div class="lbl">Total de Receitas</div><div class="val">'+fmtMoeda(anuais.receita)+'</div></div>' +
+    '<div class="hero-stat"><div class="lbl">Total de Despesas e Tributos</div><div class="val">'+fmtMoeda(totalDespesas)+'</div></div>' +
+    '<div class="hero-stat profit"><div class="lbl">Lucro Líquido</div><div class="val">'+fmtMoeda(melhor.lucro)+'</div><div class="muted" style="color:#cbd5e1;margin-top:4px;">Margem líquida: '+fmtPct(margemLiquidaEmpresa)+'</div></div>' +
+    '</div></div>';
+
+  html += '<div class="card"><h3>Parâmetros de Comparação com o Mercado</h3>';
+  html += regimeButtonsGeneric();
+  html += '<div class="grid grid-2">' +
+    '<label class="field"><span>Setor de mercado (para Margem Líquida e ROE de referência)</span><select onchange="App.setSetor(this.value)">' +
+    Object.keys(SETORES_MERCADO).map(function(s){ return '<option '+(s===state.setorMercado?'selected':'')+'>'+s+'</option>'; }).join('') + '</select></label>' +
+    '<label class="field"><span>Referência para comparar a Rentabilidade (ROE)</span><select onchange="App.setIndiceRef(this.value)">' +
+    '<option value="cdi" '+(state.indiceReferencia==="cdi"?"selected":"")+'>CDI (taxa atual anualizada)</option>' +
+    '<option value="ibovespa" '+(state.indiceReferencia==="ibovespa"?"selected":"")+'>Ibovespa (variação 12 meses)</option>' +
+    '<option value="poupanca" '+(state.indiceReferencia==="poupanca"?"selected":"")+'>Poupança (regra atual)</option>' +
+    '<option value="inflacao" '+(state.indiceReferencia==="inflacao"?"selected":"")+'>Inflação — IPCA (12 meses)</option>' +
+    '<option value="roeSetor" '+(state.indiceReferencia==="roeSetor"?"selected":"")+'>ROE médio do setor selecionado</option>' +
+    '</select></label></div>' +
+    '<p class="note">Fontes: '+BENCHMARKS_MERCADO.ipca12m.fonte+'; '+BENCHMARKS_MERCADO.selic.fonte+'; '+BENCHMARKS_MERCADO.cdi.fonte+'; '+
+    BENCHMARKS_MERCADO.poupanca.fonte+'; '+BENCHMARKS_MERCADO.ibovespa12m.fonte+'. Margem Líquida por setor: CVM — dados abertos (ITR), posição 2025, via institutoassaf.com.br. ROE por setor: Instituto Assaf, posição 2022.</p></div>';
+
+  html += '<div class="grid grid-3">';
+  html += '<div class="stat-card"><h3 style="margin-bottom:8px;">Rentabilidade (ROE anualizado)</h3><div class="big">'+fmtPct(roeEmpresa)+'</div>' +
+    '<div class="muted">'+melhor.nome+' · Capital: '+fmtMoeda(capitalTotal)+(state.horizonte>12?(' · acumulado de '+fmtPct(roeTotalPeriodo)+' em '+state.horizonte+' meses, anualizado para comparação'):'')+'</div>';
+  if (ref.valor!==null){
+    var diffROE = roeEmpresa-ref.valor;
+    html += '<div class="stat-compare"><div class="row" style="justify-content:space-between;"><span>'+ref.label+'</span><span style="font-weight:600;">'+fmtPct(ref.valor)+'</span></div>' +
+      '<div class="row" style="justify-content:space-between;" class="diff '+(diffROE>=0?'diff-up':'diff-down')+'"><span>Variação</span><span class="'+(diffROE>=0?'diff-up':'diff-down')+'" style="font-weight:700;">'+fmtPct(diffROE)+'</span></div></div>';
+  } else { html += '<div class="stat-compare muted">Dado não disponível para este setor.</div>'; }
+  html += '</div>';
+
+  html += '<div class="stat-card"><h3 style="margin-bottom:8px;">Margem Líquida</h3><div class="big">'+fmtPct(margemLiquidaEmpresa)+'</div><div class="muted">Lucro líquido / Receita total</div>';
+  var diffML = margemLiquidaEmpresa-setorSel.margemLiquida;
+  html += '<div class="stat-compare"><div class="row" style="justify-content:space-between;"><span>Margem Líquida — '+state.setorMercado+'</span><span style="font-weight:600;">'+fmtPct(setorSel.margemLiquida)+'</span></div>' +
+    '<div class="row" style="justify-content:space-between;"><span>Variação</span><span class="'+(diffML>=0?'diff-up':'diff-down')+'" style="font-weight:700;">'+fmtPct(diffML)+'</span></div></div></div>';
+
+  html += '<div class="stat-card"><h3 style="margin-bottom:8px;">EBITDA</h3><div class="big" style="font-size:1.4rem;">'+fmtMoeda(ebitdaEmpresa)+'</div><div class="muted">Margem EBITDA: '+fmtPct(margemEbitdaEmpresa)+'</div>' +
+    '<div class="stat-compare muted">(+) Lucro Líquido (+) IRPJ/CSLL ou DAS (+) Depreciação e Amortização</div></div>';
+  html += '</div>';
+
+  html += '<div class="grid grid-2">' +
+    '<div class="card"><h3>Receita Mensal Projetada</h3>' + svgBarChart(engine.map(function(m){return {mes:m.mes, v:Math.round(m.receita)};}), "mes","v",{color:"#0d9488", fmt:fmtMoeda}) + '</div>' +
+    '<div class="card"><h3>Composição das Despesas ('+horizonteLabel()+')</h3>' + svgPie(composicao) + '</div>' +
+    '</div>';
+
+  if (despesasOrdenadas.length>0){
+    html += '<div class="card"><h3>Despesas Administrativas por Conta (Plano de Contas)</h3>' + svgHBar(despesasOrdenadas, "conta","valor",{color:"#2563eb", fmt:fmtMoeda}) + '</div>';
+  }
+
+  html += '<div class="card"><h3>Comparativo com Indicadores de Mercado</h3>' +
+    svgHBar([
+      {ind:"ROE da Empresa", v:Number((roeEmpresa*100).toFixed(2))},
+      {ind:"ROE Setor ("+state.setorMercado+")", v: setorSel.roe!==null?Number((setorSel.roe*100).toFixed(2)):0},
+      {ind:"CDI", v:Number((BENCHMARKS_MERCADO.cdi.valor*100).toFixed(2))},
+      {ind:"Ibovespa (12m)", v:Number((BENCHMARKS_MERCADO.ibovespa12m.valor*100).toFixed(2))},
+      {ind:"Poupança", v:Number((BENCHMARKS_MERCADO.poupanca.valor*100).toFixed(2))},
+      {ind:"Inflação (IPCA)", v:Number((BENCHMARKS_MERCADO.ipca12m.valor*100).toFixed(2))}
+    ], "ind","v", {colorFn:function(d,i){return i===0?"#0d9488":"#94a3b8";}, fmt:function(v){return v+"%";}}) +
+    '</div>';
+
+  html += '<div class="card"><h3>Comparativo de Resultado Líquido por Regime ('+horizonteLabel()+')</h3>' +
+    svgBarChart([
+      {regime:"Simples", v:Math.round(anuais.lucroSimples)},
+      {regime:"Presumido", v:Math.round(anuais.lucroPresumido)},
+      {regime:"Real", v:Math.round(anuais.lucroReal)}
+    ], "regime","v", {color:"#0d9488", fmt:fmtMoeda}) + '</div>';
+
+  html += '<div class="card"><h3>Roteiro para Apresentação e Aprovação do Orçamento</h3>' +
+    '<p style="font-size:0.85rem;color:#334155;line-height:1.6;">Com receita bruta anual projetada de <b>'+fmtMoeda(anuais.receita)+'</b> e custo total de pessoal de <b>'+fmtMoeda(anuais.custoPessoalTotal)+'</b>, ' +
+    'o regime tributário mais vantajoso no cenário simulado é o <b>'+melhor.nome+'</b>, gerando resultado líquido de <b>'+fmtMoeda(melhor.lucro)+'</b> '+horizonteLabel()+' (margem líquida de '+fmtPct(margemLiquidaEmpresa)+', ante '+fmtPct(setorSel.margemLiquida)+' do setor '+state.setorMercado+').' +
+    (state.anexoSimples==="Anexo V" ? ' Atenção ao Fator R: se a relação folha/receita atingir 28% em algum mês, a tributação migra automaticamente do Anexo V para o Anexo III.' : '') + '</p>' +
+    '<ul class="roteiro">' +
+    '<li><b>Explique a projeção:</b> justifique as premissas de receita (crescimento mensal, sazonalidade), quadro de pessoal e despesas administrativas — toda decisão numérica deve ter uma justificativa de negócio.</li>' +
+    '<li><b>Compare com o mercado:</b> a margem líquida e o ROE da empresa estão '+(margemLiquidaEmpresa>=setorSel.margemLiquida?"acima":"abaixo")+' da média do setor '+state.setorMercado+'; use isso para argumentar a viabilidade (ou os riscos) do negócio.</li>' +
+    (ref.valor!==null ? ('<li><b>Compare com renda fixa e variável:</b> o ROE de '+fmtPct(roeEmpresa)+' está '+(roeEmpresa>=ref.valor?"acima":"abaixo")+' de '+ref.label.toLowerCase()+' ('+fmtPct(ref.valor)+') — um investidor só deve considerar o risco do negócio se o retorno superar alternativas mais líquidas e seguras, como CDI ou poupança.</li>') : '') +
+    '<li><b>Sustente com o EBITDA:</b> '+fmtMoeda(ebitdaEmpresa)+' ('+fmtPct(margemEbitdaEmpresa)+' da receita) mostra a geração de caixa operacional antes de tributos, depreciação e amortização.</li>' +
+    '</ul><p class="note">Simulação simplificada para fins gerenciais e acadêmicos. Os benchmarks de mercado são aproximações obtidas de fontes públicas na data indicada e podem ter se alterado — valide antes de uma decisão real, com apoio de um contador.</p></div>';
+
+  return html;
+}
+
+/* ============================================================
+   APP — RENDER PRINCIPAL E AÇÕES
+   ============================================================ */
+var TABS = [ ["premissas","Premissas"], ["dre","DRE"], ["balanco","Balanço Patrimonial"], ["fluxo","Fluxo de Caixa"], ["mensal","Detalhe Mensal"], ["indicadores","Indicadores"] ];
+
+function renderTabs(){
+  var s = '';
+  TABS.forEach(function(t){ s += '<button class="tab-btn '+(state.aba===t[0]?'active':'')+'" onclick="App.setAba(\''+t[0]+'\')">'+t[1]+'</button>'; });
+  document.getElementById("tabs").innerHTML = s;
+}
+
+function render(){
+  renderTabs();
+  var app = document.getElementById("app");
+  if (state.aba==="premissas"){ app.innerHTML = renderPremissas(); return; }
+
+  var engine = computeEngine();
+  var anuais = computeAnuais(engine);
+  var dadosRegime = computeDadosRegime(anuais);
+  var opcoes = [
+    {nome:"Simples Nacional", key:"simples", lucro:anuais.lucroSimples},
+    {nome:"Lucro Presumido", key:"presumido", lucro:anuais.lucroPresumido},
+    {nome:"Lucro Real", key:"real", lucro:anuais.lucroReal}
+  ].sort(function(a,b){return b.lucro-a.lucro;});
+  var melhor = opcoes[0];
+  var despesasPorConta = despesasPorContaCalc();
+
+  if (state.aba==="dre") app.innerHTML = renderDRE(engine, anuais, dadosRegime, melhor, state.planoContas, despesasPorConta);
+  else if (state.aba==="balanco") app.innerHTML = renderBalanco(dadosRegime);
+  else if (state.aba==="fluxo") app.innerHTML = renderFluxo(engine, dadosRegime);
+  else if (state.aba==="mensal") app.innerHTML = renderMensal(engine);
+  else if (state.aba==="indicadores") app.innerHTML = renderIndicadores(engine, anuais, dadosRegime, melhor, despesasPorConta);
+}
+
+var App = {
+  setAba: function(a){ state.aba=a; render(); },
+  setRegime: function(r){ state.regime=r; render(); },
+  setHorizonte: function(n){ state.horizonte=n; if (state.anoView > n/12) state.anoView=1; render(); },
+  setVisaoDRE: function(v){ state.visaoDRE=v; render(); },
+  setVisaoFluxo: function(v){ state.visaoFluxo=v; render(); },
+  setAno: function(a){ state.anoView=a; render(); },
+  setSetor: function(v){ state.setorMercado=v; render(); },
+  setIndiceRef: function(v){ state.indiceReferencia=v; render(); },
+
+  setCapitalInicial: function(v){ state.capitalInicial=Number(v)||0; var el=document.getElementById("capitalTotalDisplay"); if (el) el.textContent=fmtMoeda(capitalTotalCalc()); },
+  setAporte: function(i,v){ state.aportes[i]=Number(v)||0; var el=document.getElementById("capitalTotalDisplay"); if (el) el.textContent=fmtMoeda(capitalTotalCalc()); },
+
+  addAtivo: function(){ state.ativos.push({id:uid(), tipo:"Computadores", valor:24000, taxaAnual:20, mesAquisicao:1}); render(); },
+  removeAtivo: function(id){ state.ativos = state.ativos.filter(function(a){return a.id!==id;}); render(); },
+  updateAtivo: function(id, campo, valor){
+    state.ativos = state.ativos.map(function(a){ if (a.id!==id) return a; var next=Object.assign({},a); next[campo]=valor; if (campo==="tipo") next.taxaAnual=TIPOS_ATIVO[valor].taxaPadrao; return next; });
+    render();
+  },
+  updateAtivoSilent: function(id, campo, valor){
+    var a = state.ativos.find(function(x){return x.id===id;}); if (!a) return;
+    a[campo] = (campo==="valor"||campo==="taxaAnual"||campo==="mesAquisicao") ? Number(valor) : valor;
+  },
+
+  addFuncionario: function(){ state.funcionarios.push({id:uid(), cargo:"Novo Funcionário", salario:3000, quantidade:1, mesInicio:1}); render(); },
+  removeFuncionario: function(id){ state.funcionarios = state.funcionarios.filter(function(f){return f.id!==id;}); render(); },
+  updateFuncSilent: function(id, campo, valor){
+    var f = state.funcionarios.find(function(x){return x.id===id;}); if (!f) return;
+    f[campo] = (campo==="salario"||campo==="quantidade"||campo==="mesInicio") ? Number(valor) : valor;
+  },
+
+  setSilent: function(campo, valor){ state[campo] = Number(valor)||0; },
+  setSilentNoParse: function(campo, valor){ state[campo] = valor; },
+  setBeneficio: function(campo, valor){ state.beneficios[campo] = Number(valor)||0; },
+  setAdicional: function(campo, valor){ state.adicionais[campo] = Number(valor)||0; },
+
+  addContaPlano: function(){
+    var input = document.getElementById("novaContaInput"); var nome = (input.value||"").trim();
+    if (!nome || state.planoContas.indexOf(nome)>-1) return;
+    state.planoContas.push(nome); render();
+  },
+  removeContaPlano: function(nome){
+    state.planoContas = state.planoContas.filter(function(c){return c!==nome;});
+    state.despesas = state.despesas.filter(function(d){return d.conta!==nome;});
+    render();
+  },
+  addDespesa: function(){ state.despesas.push({id:uid(), conta:state.planoContas[0], valorMensal:0}); render(); },
+  removeDespesa: function(id){ state.despesas = state.despesas.filter(function(d){return d.id!==id;}); render(); },
+  updateDespesaSilent: function(id, campo, valor){
+    var d = state.despesas.find(function(x){return x.id===id;}); if (!d) return;
+    if (campo==="valorMensal"){ d.valorMensal = Number(valor); }
+    else { d.conta = valor; render(); }
+  },
+
+  aplicarQuickFill: function(){
+    var base = Number(document.getElementById("receitaBaseInput").value)||0;
+    var cresc = Number(document.getElementById("crescimentoInput").value)||0;
+    state.receitaBase = base; state.crescimento = cresc;
+    var arr = []; for (var i=0;i<12;i++) arr.push(Math.round(base*Math.pow(1+cresc/100,i)));
+    state.receitaMensal = arr; render();
+  },
+  setReceitaMesSilent: function(i,v){ state.receitaMensal[i] = Number(v)||0; }
+};
+
+render();
+</script>
+</body>
+</html>
